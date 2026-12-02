@@ -43,8 +43,17 @@ function addBlock(lines: string[], block: string): string[] {
   return [...lines.slice(0, end), ...fresh, ...lines.slice(end)]
 }
 
+/**
+ * Text pasted into a textarea usually lacks the final newline the file on disk
+ * has, and a diff made against that would not apply. Treat it as present.
+ */
+function asFile(text: string): string {
+  const normalized = text.replace(/\r\n/g, '\n')
+  return normalized === '' || normalized.endsWith('\n') ? normalized : `${normalized}\n`
+}
+
 export function mergeAgentsMd(current: string, blocks: string[]): string {
-  const normalized = current.replace(/\r\n/g, '\n')
+  const normalized = asFile(current)
   let lines = normalized === '' ? [] : normalized.replace(/\n$/, '').split('\n')
   for (const block of blocks) {
     if (block.trim()) lines = addBlock(lines, block)
@@ -54,7 +63,7 @@ export function mergeAgentsMd(current: string, blocks: string[]): string {
 
 /** A unified diff that `git apply` and `patch -p1` accept. Empty when nothing changes. */
 export function agentsMdPatch(current: string, merged: string, path = 'AGENTS.md'): string {
-  const before = current.replace(/\r\n/g, '\n')
+  const before = asFile(current)
   if (before === merged) return ''
   const isNew = before === ''
   const patch = createTwoFilesPatch(isNew ? '/dev/null' : `a/${path}`, `b/${path}`, before, merged, '', '', {

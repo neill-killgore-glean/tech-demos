@@ -50,6 +50,13 @@ describe('agentsMdPatch', () => {
     expect(applyPatch(CURRENT, patch)).toBe(merged)
   })
 
+  test('text pasted without its final newline still gives a patch for the file on disk', () => {
+    const pasted = CURRENT.trimEnd()
+    const patch = agentsMdPatch(pasted, mergeAgentsMd(pasted, ['## Git\n- Ask first.']))
+    expect(patch).not.toContain('No newline at end of file')
+    expect(applyPatch(CURRENT, patch)).toBe(`${CURRENT}\n## Git\n- Ask first.\n`)
+  })
+
   test('is empty when nothing changes and uses /dev/null for a new file', () => {
     expect(agentsMdPatch(CURRENT, CURRENT)).toBe('')
     const patch = agentsMdPatch('', '## Git\n- Ask first.\n')

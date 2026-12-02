@@ -268,7 +268,8 @@ export function projectInstructions(parsed: ParsedSession): { path: string; cont
   }
   if (!context) return null
   const files = [...context.matchAll(/<project_instructions path="([^"]+)">\n?([\s\S]*?)\n?<\/project_instructions>/g)].map(
-    (match) => ({ path: match[1], content: match[2].trim() }),
+    // Pi pads the file with newlines, so the original ending is unknown. Assume one trailing newline.
+    (match) => ({ path: match[1], content: `${match[2].trim()}\n` }),
   )
   if (files.length === 0) return null
   const cwd = parsed.header.cwd.replace(/\/+$/, '')

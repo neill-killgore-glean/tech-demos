@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --no-orphans --parallel dev:api dev:web",
-    "dev:api": "bun --watch server/index.ts",
+    "dev:api": "bun --hot server/index.ts",
     "dev:web": "vite",
     "build": "vite build",
     "start": "bun server/index.ts",

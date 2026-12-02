@@ -125,7 +125,13 @@ function staticFile(pathname: string): Response {
       status: 404,
     })
   }
-  const relative = normalize(decodeURIComponent(pathname)).replace(/^([/\\]|\.\.)+/, '')
+  let decoded = '/'
+  try {
+    decoded = decodeURIComponent(pathname)
+  } catch {
+    // A malformed escape falls through to index.html.
+  }
+  const relative = normalize(decoded).replace(/^([/\\]|\.\.)+/, '')
   const path = join(DIST, relative)
   if (relative && path.startsWith(DIST) && existsSync(path) && !relative.endsWith('/')) {
     return new Response(Bun.file(path))

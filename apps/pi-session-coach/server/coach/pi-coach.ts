@@ -174,6 +174,7 @@ export async function piCoach(pi: PiRuntime, options: PiCoachOptions): Promise<{
       if (retry) {
         rejections++
         const problems = checked.problems.length > 0 ? checked.problems : ['No suggestions were submitted.']
+        onProgress(`Sent the answer back: ${oneLine(problems.join(' '), 160)}`)
         return {
           content: [
             {

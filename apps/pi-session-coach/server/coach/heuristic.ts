@@ -28,8 +28,9 @@ function recurring(items: Located<unknown>[]): boolean {
 
 function evidenceOf(items: Located<PromptEvent | ToolEvent>[], max: number): Evidence[] {
   // Take one per session first so the excerpts show the spread.
-  const seen = new Set<string>()
-  const firstPerSession = items.filter((item) => !seen.has(item.session.key) && seen.add(item.session.key))
+  const firstPerSession = items.filter(
+    (item, index) => items.findIndex((other) => other.session.key === item.session.key) === index,
+  )
   const rest = items.filter((item) => !firstPerSession.includes(item))
   return [...firstPerSession, ...rest].slice(0, max).map((item) => toEvidence(item.session, item.event))
 }

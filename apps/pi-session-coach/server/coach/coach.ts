@@ -20,10 +20,15 @@ export async function runCoach(request: CoachRequest): Promise<CoachResult> {
   const recent = request.sessions.slice(-MAX_SESSIONS)
   const sessions = numberSessions(recent)
   const base = { generatedAt: new Date().toISOString(), sessionCount: sessions.length }
-  const capNote =
-    request.sessions.length > recent.length
+  const projects = new Set(recent.map((session) => session.cwd))
+  const scopeNotes = [
+    ...(request.sessions.length > recent.length
       ? [`Read the newest ${recent.length} of ${request.sessions.length} sessions.`]
-      : []
+      : []),
+    ...(projects.size > 1
+      ? [`These sessions come from ${projects.size} projects and were read as one set, so check that each suggestion fits the project you apply it to.`]
+      : []),
+  ]
 
   let fallbackReason: string | undefined
   if (engine.pi) {
@@ -35,7 +40,7 @@ export async function runCoach(request: CoachRequest): Promise<CoachResult> {
         signal: request.signal,
       })
       const model = `${engine.pi.model.provider}/${engine.pi.model.id}`
-      return { ...base, engine: 'pi', model, suggestions: rank(drafts), notes: [...capNote, ...notes] }
+      return { ...base, engine: 'pi', model, suggestions: rank(drafts), notes: [...scopeNotes, ...notes] }
     } catch (error) {
       if (request.signal?.aborted) throw error
       const message = error instanceof Error ? error.message : String(error)
@@ -48,5 +53,5 @@ export async function runCoach(request: CoachRequest): Promise<CoachResult> {
 
   onProgress(`Scanning ${sessions.length} sessions for repeated patterns`)
   const { drafts, notes } = heuristicCoach(sessions)
-  return { ...base, engine: 'heuristic', fallbackReason, suggestions: rank(drafts), notes: [...capNote, ...notes] }
+  return { ...base, engine: 'heuristic', fallbackReason, suggestions: rank(drafts), notes: [...scopeNotes, ...notes] }
 }

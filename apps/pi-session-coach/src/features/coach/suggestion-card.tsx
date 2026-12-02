@@ -33,7 +33,7 @@ function Excerpt({ evidence, onOpen }: { evidence: Evidence; onOpen: () => void 
           <ArrowUpRight />
         </Button>
       </div>
-      <pre className="max-h-44 overflow-auto px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+      <pre className="px-2.5 py-2 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
         {evidence.text}
       </pre>
     </li>

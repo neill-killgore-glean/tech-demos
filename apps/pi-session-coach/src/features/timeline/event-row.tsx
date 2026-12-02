@@ -41,12 +41,12 @@ function Row({
     <li
       id={`event-${event.id}`}
       className={cn(
-        'grid scroll-mt-28 grid-cols-[4.5rem_1fr] gap-x-3 rounded-lg px-2 py-2 transition-colors',
+        'grid scroll-mt-28 grid-cols-[5.5rem_1fr] gap-x-3 rounded-lg px-2 py-2 transition-colors',
         event.offBranch && 'opacity-60',
         highlighted && 'bg-amber-100/70 dark:bg-amber-950/60',
       )}
     >
-      <div className="pt-0.5 text-right text-xs leading-5 text-muted-foreground">
+      <div className="pt-0.5 text-right text-xs leading-5 whitespace-nowrap text-muted-foreground">
         <div className="font-mono">e{event.ordinal}</div>
         <div>{formatTime(event.timestamp)}</div>
       </div>
@@ -108,7 +108,7 @@ function ToolBody({ event }: { event: ToolEvent }) {
       {failed && !open && event.result && (
         <p className="mt-1 flex gap-1.5 pl-1 font-mono text-xs text-destructive">
           <CornerDownRight className="mt-0.5 size-3 shrink-0" />
-          <span className="line-clamp-2">{event.result.text.trim()}</span>
+          <span className="line-clamp-3 whitespace-pre-wrap">{event.result.text.trim()}</span>
         </p>
       )}
       {open && (
@@ -205,7 +205,11 @@ export function EventRow({ event, highlighted }: { event: TimelineEvent; highlig
             event.retry && (
               <Flag
                 label={`Retry of e${event.retry.ofOrdinal}`}
-                why={`Flagged because e${event.retry.ofOrdinal} failed and this call targets the same ${event.toolName === 'bash' ? 'command' : 'file'}.`}
+                why={
+                  event.toolName === 'bash'
+                    ? `Flagged because e${event.retry.ofOrdinal} failed and this runs a matching command. Package runners such as npm and bun count as the same word.`
+                    : `Flagged because e${event.retry.ofOrdinal} failed and this call targets the same file.`
+                }
               />
             )
           }

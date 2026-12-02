@@ -18,12 +18,14 @@ function lineClass(line: string): string {
 interface Props {
   /** AGENTS.md suggestions the user left checked, in rank order. */
   included: Suggestion[]
+  /** How many AGENTS.md suggestions the coach made, checked or not. */
+  offered: number
   source: AgentsMdFile | null
   current: string
   onCurrentChange: (text: string) => void
 }
 
-export function AgentsDiffPanel({ included, source, current, onCurrentChange }: Props) {
+export function AgentsDiffPanel({ included, offered, source, current, onCurrentChange }: Props) {
   const merged = mergeAgentsMd(
     current,
     included.map((suggestion) => suggestion.content),
@@ -38,7 +40,9 @@ export function AgentsDiffPanel({ included, source, current, onCurrentChange }: 
         <CardDescription>
           {patch
             ? `${plural(included.length, 'suggestion')}, ${plural(added, 'line')} added. Apply from the project root with git apply.`
-            : 'Nothing to add. Check a suggestion on the left to include it.'}
+            : offered === 0
+              ? 'The coach did not suggest any AGENTS.md lines.'
+              : 'Nothing to add. Check a suggestion on the left to include it.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -22,11 +22,11 @@ function reportLoad(result: LoadResult): void {
   if (result.added === 0 && result.skipped.length === 0) toast.warning('No session files found')
 }
 
-function Stat({ value, label, tone }: { value: number; label: string; tone?: 'warn' }) {
+function Stat({ value, label, many, tone }: { value: number; label: string; many?: string; tone?: 'warn' }) {
   if (value === 0) return null
   return (
     <span className={cn('text-muted-foreground', tone === 'warn' && 'text-amber-700 dark:text-amber-400')}>
-      {plural(value, label)}
+      {plural(value, label, many)}
     </span>
   )
 }
@@ -50,7 +50,7 @@ function SessionItem({ session, selected, onSelect }: { session: SessionSummary;
       <div className="mt-1 flex flex-wrap gap-x-2.5 text-xs">
         <Stat value={stats.prompts} label="prompt" />
         <Stat value={stats.toolCalls} label="tool call" />
-        <Stat value={stats.retries} label="retry" tone="warn" />
+        <Stat value={stats.retries} label="retry" many="retries" tone="warn" />
         <Stat value={stats.corrections} label="correction" tone="warn" />
       </div>
     </button>
@@ -161,7 +161,7 @@ export function SessionSidebar({ state, selectedId, onSelect, onLoaded }: Props)
       </div>
       {projects.length > 0 && (
         <p className="truncate px-4 pb-2 text-xs text-muted-foreground">
-          {state.usingSamples ? 'Bundled sessions from a made-up project: ' : 'Project: '}
+          {state.usingSamples ? 'Bundled sessions from a made-up project: ' : projects.length === 1 ? 'Project: ' : 'Projects: '}
           {projects.join(', ')}
         </p>
       )}

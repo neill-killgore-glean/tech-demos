@@ -33,7 +33,7 @@ function Excerpt({ evidence, onOpen }: { evidence: Evidence; onOpen: () => void 
           <ArrowUpRight />
         </Button>
       </div>
-      <pre className="max-h-32 overflow-auto px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+      <pre className="max-h-44 overflow-auto px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap">
         {evidence.text}
       </pre>
     </li>
@@ -80,7 +80,7 @@ export function SuggestionCard({ suggestion, included, onIncludedChange, onOpenE
               )}
             </div>
           </div>
-          <pre className="max-h-80 overflow-auto rounded-md border bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+          <pre className="max-h-[36rem] overflow-auto rounded-md border bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
             {suggestion.content}
           </pre>
           {suggestion.kind === 'agents-md' && (

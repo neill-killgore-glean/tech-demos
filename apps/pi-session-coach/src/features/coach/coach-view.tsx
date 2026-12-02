@@ -101,9 +101,8 @@ export function CoachView(props: Props) {
   }
 
   const { result } = coach
-  const included = result.suggestions.filter(
-    (suggestion) => suggestion.kind === 'agents-md' && !props.excluded.has(suggestion.id),
-  )
+  const offered = result.suggestions.filter((suggestion) => suggestion.kind === 'agents-md')
+  const included = offered.filter((suggestion) => !props.excluded.has(suggestion.id))
   return (
     <div className="grid gap-6 px-6 py-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="space-y-4">
@@ -136,6 +135,7 @@ export function CoachView(props: Props) {
       <div className="xl:sticky xl:top-5 xl:self-start">
         <AgentsDiffPanel
           included={included}
+          offered={offered.length}
           source={props.agentsMdSource}
           current={props.agentsMd}
           onCurrentChange={props.onAgentsMdChange}

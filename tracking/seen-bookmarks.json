@@ -1,5 +1,19 @@
 {
-  "proposed": [],
-  "approved": [],
+  "proposed": [
+    {
+      "id": "2010388868453851415",
+      "title": "Pi coding agent: session-log coach",
+      "url": "https://x.com/badlogicgames/status/2010388868453851415",
+      "date": "2026-12-02"
+    }
+  ],
+  "approved": [
+    {
+      "id": "2010388868453851415",
+      "title": "Pi coding agent: session-log coach",
+      "url": "https://x.com/badlogicgames/status/2010388868453851415",
+      "date": "2026-12-02"
+    }
+  ],
   "skipped": []
 }

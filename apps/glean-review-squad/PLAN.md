@@ -27,7 +27,7 @@ Checked against the installed `@gleanwork/api-client` 0.21.2 (`src/` in the pack
 3. **Engine per lane, always labeled.**
    - *Glean agent* when `GLEAN_SECURITY_AGENT_ID` / `GLEAN_TESTS_AGENT_ID` is set: `glean.agents.createRunStream`.
    - *Glean chat* when the token is set but that lane's agent id is not: `glean.client.chat.createStream` with the lane's instructions. Because that method returns only when the turn ends, the server also reads the same HTTP response line by line through the SDK's documented `HTTPClient` response hook, so the lane still streams. The method's return value stays the source of truth: any line the hook did not deliver is processed from it at the end.
-   - *Sample replay* when `GLEAN_API_TOKEN` or `GLEAN_SERVER_URL` is missing: a scripted recording in the SDK's own event shape, replayed with delays through the same code that handles a live agent stream. The UI marks the mode and every citation as sample data, and says that a pasted snippet is not analyzed in this mode.
+   - *Sample replay* when `GLEAN_API_TOKEN` or `GLEAN_SERVER_URL` is missing: a scripted recording in the SDK's own event shape, replayed with delays through the same code that handles a live agent stream. The UI marks the mode and every citation as sample data. The recording describes the bundled sample line by line, so this mode reviews only that sample and refuses other code with a note on how to connect Glean.
    - A Glean failure is shown on the lane. It never falls back to sample data.
 4. **One output contract.** Both lanes are asked for findings as `### [SEVERITY] Title`, then `**Where:**`, `**Why:**`, `**Fix:**`. It reads well while streaming and parses without a second model call. The snippet is sent with line numbers so `Where` can be compared across lanes.
 5. **Lead step.** Plain code, not a model call: parse each lane's findings, attach the citations that fall inside each finding's text, merge findings from different lanes that point at the same lines, rank by severity, then by agreement between lanes, then by line. The report lists rank, severity, finding, suggested fix and citations, plus per-lane duration, time to first text, and message count, and wall time against the sum of both lanes.
@@ -91,4 +91,5 @@ apps/glean-review-squad/
 - Agents started by an input form (`input` instead of `messages`), with the field read from `agents.getSchemas`.
 - A Glean-written summary on top of the ranked report.
 - More lanes (performance, accessibility) and per-lane model choice.
+- Jumping from a report item to its lines in the snippet.
 - Inline citation markers inside the lane text. Sources are listed per lane and per finding instead, because inserting markers at reported offsets can break markdown.

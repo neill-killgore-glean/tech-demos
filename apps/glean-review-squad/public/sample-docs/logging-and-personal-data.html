@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Logging and Personal Data Guideline (Sample)</title>
+    <link rel="stylesheet" href="/sample-docs/sample-docs.css" />
+  </head>
+  <body>
+    <p class="notice" role="note">
+      <strong>Sample document.</strong> Written for the Glean Review Squad demo so that replayed citations have
+      somewhere to point. It is not a real company policy and it did not come from Glean.
+    </p>
+    <main>
+      <h1>Logging and Personal Data Guideline</h1>
+      <p class="meta">Sample folder: Privacy</p>
+      <h2 id="credentials">4 Credentials and Identifiers</h2>
+      <p>
+        Logs never contain credentials: passwords, tokens, reset links, API keys or session ids. Log the event and
+        an internal id such as the user id. Email addresses and other direct identifiers stay out of log messages,
+        because logs are kept longer and read by more people than the systems they describe.
+      </p>
+    </main>
+  </body>
+</html>

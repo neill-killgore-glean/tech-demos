@@ -118,7 +118,7 @@ export function LanePanel({ id, lane, plannedEngine, className }: LanePanelProps
       aria-labelledby={headingId}
       className={cn('flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card', className)}
     >
-      <header className="space-y-2 border-b px-4 py-3">
+      <header className="space-y-1.5 border-b px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
           <div className="min-w-0">
             <h2 id={headingId} className="text-sm font-semibold">
@@ -127,11 +127,25 @@ export function LanePanel({ id, lane, plannedEngine, className }: LanePanelProps
             <p className="text-xs text-muted-foreground">{copy.grounding}</p>
           </div>
           {engine ? (
-            <Badge variant={engine === 'replay' ? 'outline' : 'secondary'} title={ENGINES[engine].via}>
+            <Badge variant={engine === 'replay' ? 'outline' : 'secondary'}>
               {ENGINES[engine].label}
             </Badge>
           ) : null}
         </div>
+        {engine ? (
+          <p className="truncate text-xs text-muted-foreground">
+            {ENGINES[engine].viaIsCode ? (
+              <>
+                Via{' '}
+                <code translate="no" className="font-mono text-[0.6875rem]">
+                  {ENGINES[engine].via}
+                </code>
+              </>
+            ) : (
+              ENGINES[engine].via
+            )}
+          </p>
+        ) : null}
         <p role="status" className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
           <PhaseIcon phase={lane.phase} />
           <span className="min-w-0 truncate">{phaseText(lane, sources.length)}</span>

@@ -106,7 +106,7 @@ function LaneGaps({ lanes }: { lanes: LaneOutcome[] }) {
           </AlertTitle>
           <AlertDescription className="break-words">
             {lane.status === 'failed'
-              ? `The lane failed, so this report leaves it out. ${lane.error ?? ''}`
+              ? 'The lane failed, so this report leaves it out. The reason is in the lane above.'
               : 'Its answer could not be split into findings, so this report leaves it out. Read the answer in the lane above.'}
           </AlertDescription>
         </Alert>
@@ -217,9 +217,10 @@ function reportStatus(state: ReviewState): string {
       return 'Waiting for both lanes to finish…'
     case 'done': {
       const items = state.report?.items ?? []
-      return items.length > 0
-        ? `${plural(items.length, 'finding')}, most severe first: ${severitySummary(items)}.`
-        : 'Both lanes are done.'
+      if (items.length > 0) return `${plural(items.length, 'finding')}, most severe first: ${severitySummary(items)}.`
+      return state.report?.lanes.every((lane) => lane.status === 'failed')
+        ? 'Both lanes failed, so there is nothing to rank.'
+        : 'No findings to rank.'
     }
     case 'stopped':
       return 'The review was stopped, so there is no report. Run it again to get one.'

@@ -1,4 +1,4 @@
-import { GleanBaseError, PlatformProblemDetailError } from '@gleanwork/api-client/models/errors'
+import { GleanBaseError, HTTPClientError, PlatformProblemDetailError } from '@gleanwork/api-client/models/errors'
 import { LaneError } from './types.ts'
 
 const MAX_DETAIL = 300
@@ -23,6 +23,11 @@ export function describeGleanError(error: unknown, target: string): LaneError {
       `Glean rejected the request to ${target} (HTTP ${error.statusCode}).${hintForStatus(error.statusCode)}`,
     )
   }
-  const detail = error instanceof Error ? error.message : String(error)
-  return new LaneError(`The request to ${target} failed. ${detail.slice(0, MAX_DETAIL)}`)
+  const detail = (error instanceof Error ? error.message : String(error)).slice(0, MAX_DETAIL)
+  if (error instanceof HTTPClientError) {
+    return new LaneError(
+      `Could not reach Glean for the request to ${target}. Check GLEAN_SERVER_URL and the network. The HTTP client said: ${detail}`,
+    )
+  }
+  return new LaneError(`The request to ${target} failed. ${detail}`)
 }

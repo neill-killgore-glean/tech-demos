@@ -198,6 +198,24 @@ describe('agent lane (glean.agents.createRunStream)', () => {
   })
 })
 
+describe('a Glean server that cannot be reached', () => {
+  const nowhere = { apiToken: 'test-token', serverURL: 'http://127.0.0.1:9' }
+
+  test('fails the agent lane with what to check', async () => {
+    const lane = agentLane(new Glean(nowhere), 'agent-123')
+
+    expect(await failureOf(lane.run('prompt', noAbort()))).toStartWith(
+      'Could not reach Glean for the request to agent agent-123. Check GLEAN_SERVER_URL and the network.',
+    )
+  })
+
+  test('fails the chat lane with what to check', async () => {
+    expect(await failureOf(chatLane(nowhere).run('prompt', noAbort()))).toStartWith(
+      'Could not reach Glean for the request to Glean chat. Check GLEAN_SERVER_URL and the network.',
+    )
+  })
+})
+
 describe('chat lane (glean.client.chat.createStream)', () => {
   const lane = () => chatLane(credentials)
 

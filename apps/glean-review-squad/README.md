@@ -21,8 +21,9 @@ cp .env.example .env
 
 | Variable | Effect |
 |---|---|
-| `GLEAN_API_TOKEN` | Glean API token. Stays on the server; the browser never sees it. |
+| `GLEAN_API_TOKEN` | Glean Client API token. Glean's docs ask for the `CHAT` scope, and `AGENTS` if a lane runs an agent. Stays on the server; the browser never sees it. |
 | `GLEAN_SERVER_URL` | Your Glean backend, for example `https://acme-be.glean.com`. |
+| `GLEAN_ACT_AS` | Optional. Email of the user to act as, sent as `X-Glean-ActAs`. Per Glean's docs a global token needs it and a user-scoped token does not. |
 | `GLEAN_SECURITY_AGENT_ID` | Optional. Runs the security lane on this Glean agent. |
 | `GLEAN_TESTS_AGENT_ID` | Optional. Runs the test lane on this Glean agent. |
 | `REVIEW_SQUAD_API_PORT` | Port for the local API (default 8790). |
@@ -43,6 +44,8 @@ Things to know:
 
 - **The agent must accept a chat message.** Agents that start from an input form are not supported yet. The lane's instructions and the snippet go in the user message on both Glean engines, because neither request has a system prompt field.
 - **Chat streaming.** In SDK 0.21.2 `glean.client.chat.createStream` resolves to one string after the whole answer has arrived. To show text as it is written, the server also reads the same HTTP response line by line through the SDK's `HTTPClient` response hook. The string the method returns is still used at the end for any line the hook did not deliver.
+- **Rate limits.** Glean answers HTTP 429 when a token exceeds its rate limit, and a review starts both lanes at once. A request that Glean rate limits (HTTP 429) is retried for about twelve seconds before the lane fails. Nothing else is retried.
+- **The agent engine uses the newer agents endpoint** (`/api/agents/{id}/runs`), because that is what `glean.agents.createRunStream` calls. If your instance does not serve it, the lane fails with the HTTP status; leave that lane's agent id unset to use chat instead.
 - **A Glean failure stays a failure.** The lane shows the error and what to check. It never switches to sample data, and the other lane keeps going.
 - **What leaves your machine.** In the Glean engines, the snippet goes to your Glean instance. In sample replay, nothing does.
 
@@ -80,9 +83,13 @@ Built against `@gleanwork/api-client` 0.21.2, with method signatures and event t
 
 **Checked.** Sample replay runs end to end in the browser. Tests cover the findings parser, the merge and ranking, the replay stream, the parallel fan-out, and both Glean engines. The engine tests go through the real SDK against a local stand-in server that speaks the SDK's wire formats.
 
-**Not checked.** Nothing here has run against a real Glean tenant, so these points are assumptions taken from the SDK's types:
+**Checked against Glean's own recording.** Glean's CLI repository has a recorded chat stream in its test fixtures ([`chat_with_stages.json`](https://github.com/gleanwork/glean-cli/blob/main/cmd/testdata/fixtures/chat_with_stages.json)). Served from a local server, all 61 lines go through the SDK and the chat engine: the `CONTENT` lines join into the answer and the `UPDATE` lines become progress notes. That recording has no citations in it.
 
-- Each agent `message` event and each chat response line carries new text to append, not the answer so far.
+**Not checked.** Nothing here has run against a real Glean tenant, so these points are still assumptions:
+
+- Each agent `message` event carries new text to append, not the answer so far. Glean's OpenAPI example for the older agents endpoint shows that; the endpoint this SDK method calls is assumed to do the same.
 - A citation's `end_index` is an offset into its own text block. When it does not fit, the citation is placed at the end of that message.
-- Glean answers `/rest/api/v1/chat` with `text/plain`, one JSON object per line, flushed as it is produced.
+- Glean answers `/rest/api/v1/chat` with `text/plain`, flushed line by line. The spec says `text/plain`, and the SDK method rejects anything else, but Glean's CLI asks the same endpoint for `text/event-stream`.
+- Where chat citations arrive in the stream. They are read from inline fragments, as the SDK types describe them.
+- The rate limit retry and `X-Glean-ActAs` are tested only against the local stand-in.
 - How well a real agent or chat answer follows the findings format is unmeasured. An answer in another format is shown in the lane and left out of the report, with a note.

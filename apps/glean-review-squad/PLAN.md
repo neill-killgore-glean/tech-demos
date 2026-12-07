@@ -16,6 +16,8 @@ Checked against the installed `@gleanwork/api-client` 0.21.2 (`src/` in the pack
 - **Chat lane.** `glean.client.chat.createStream(chatRequest, timezoneOffset?, options?)` posts to `/rest/api/v1/chat` and resolves to `Promise<string>`: the SDK calls `response.text()`, so the caller gets the whole newline-delimited body at once, after the turn ends. Each line is a `ChatResponse` whose `messages[].fragments[]` hold `text` or an inline `citation` (`sourceDocument`, `sourceFile`, `sourcePerson`), and `messageType` separates `UPDATE` progress from `CONTENT`.
 - **No system prompt field.** `ChatRequest` has `messages`, `agentConfig`, `agentId`, `applicationId`, `saveChat`, `stream`, `timeoutMillis`. Lane instructions therefore travel inside the user message, on both lanes.
 - **Not used.** The same SDK version also has `glean.chat.createStream` (`/api/chat`), which does return a typed event stream. The brief names `glean.client.chat.createStream`, so that is the fallback; see Deferred.
+- **Tokens and limits (from Glean's docs, via research; not tried).** A global token needs an `X-Glean-ActAs` header; a user-scoped token does not. Agent runs have a per-token rate limit, and this app starts two requests at once, so HTTP 429 is retried briefly. `RequestOptions` takes `headers`, `retries` and `retryCodes` for both.
+- **Chat stream on the wire.** Glean's CLI keeps a recorded chat stream as a test fixture: `UPDATE` lines are progress (label text plus the documents being read as structured results), `CONTENT` lines are deltas of the answer. The chat engine was run over that recording.
 - **Cancellation.** `RequestOptions` accepts `signal`, so a browser disconnect can cancel both Glean calls.
 
 ## Single-user MVP

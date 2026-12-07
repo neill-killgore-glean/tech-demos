@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Testing Conventions (Sample)</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/sample-docs/sample-docs.css" />
+  </head>
+  <body>
+    <p class="notice" role="note">
+      <strong>Sample document.</strong> Written for the Glean Review Squad demo so that replayed citations have
+      somewhere to point. It is not a real company policy and it did not come from Glean.
+    </p>
+    <main>
+      <h1>Testing Conventions</h1>
+      <p class="meta">Sample space: Engineering Handbook</p>
+      <h2 id="branches">2.1 Branches and Failure Paths</h2>
+      <p>
+        Every branch of a handler that returns early or throws has a test of its own. A handler with only a
+        happy-path test is not covered, whatever the line count says.
+      </p>
+
+      <h2 id="behavior">3.2 Assert on Behavior</h2>
+      <p>
+        A test asserts on what the caller or the next system observes: the response, the row written, the message
+        sent and its contents. A test that would still pass after the feature is broken is not a test of that
+        feature.
+      </p>
+
+      <h2 id="determinism">4.1 Clocks, Randomness and Keys</h2>
+      <p>
+        Code under test receives its clock, its random source and its keys as arguments with production defaults,
+        so a test can fix them and assert on exact output.
+      </p>
+
+      <h2 id="mocks">5.3 Module Mocks</h2>
+      <p>
+        Prefer passing a dependency in over replacing a module. A module mock applies to the whole test process and
+        changes what later test files import.
+      </p>
+    </main>
+  </body>
+</html>

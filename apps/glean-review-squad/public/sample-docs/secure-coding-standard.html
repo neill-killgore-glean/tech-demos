@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Secure Coding Standard (Sample)</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/sample-docs/sample-docs.css" />
+  </head>
+  <body>
+    <p class="notice" role="note">
+      <strong>Sample document.</strong> Written for the Glean Review Squad demo so that replayed citations have
+      somewhere to point. It is not a real company policy and it did not come from Glean.
+    </p>
+    <main>
+      <h1>Secure Coding Standard</h1>
+      <p class="meta">Sample space: Engineering Handbook</p>
+      <h2 id="database-access">3.2 Database Access</h2>
+      <p>
+        Every value that comes from a request, a queue message or another service reaches the database as a bound
+        parameter. Query text is a constant. Do not build SQL with string concatenation or template literals, and do
+        not rely on escaping helpers.
+      </p>
+
+      <h2 id="tokens">5.1 Tokens and Randomness</h2>
+      <p>
+        Anything that grants access (reset links, invitations, session ids) is generated with a cryptographically
+        secure random source, never with <code>Math.random()</code>. Signed tokens carry an expiry. Password reset
+        tokens live for 15 minutes or less and work once.
+      </p>
+
+      <h2 id="auth-flows">6.3 Authentication Flows</h2>
+      <p>
+        Sign-in, sign-up and password reset answer the same way whether or not the account exists, in both the
+        response body and its timing. Tell the user to check their inbox; do not confirm that an address is
+        registered.
+      </p>
+    </main>
+  </body>
+</html>

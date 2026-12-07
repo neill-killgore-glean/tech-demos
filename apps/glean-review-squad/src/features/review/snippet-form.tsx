@@ -70,7 +70,7 @@ export function SnippetForm({
           Where `field-sizing` is supported the textarea grows with its longest line and this
           scroller handles both directions; elsewhere the textarea scrolls sideways itself.
         */}
-        <div className="flex min-h-0 flex-1 overflow-auto overscroll-contain font-mono text-[0.8125rem] leading-5 focus-within:ring-3 focus-within:ring-ring/50 focus-within:ring-inset">
+        <div className="flex min-h-0 flex-1 overflow-auto overscroll-contain font-mono text-[0.8125rem] leading-5 focus-within:outline-2 focus-within:-outline-offset-2">
           <div
             aria-hidden="true"
             className="sticky left-0 z-1 shrink-0 border-r bg-muted py-3 pr-2 pl-3 text-right text-muted-foreground tabular-nums select-none"

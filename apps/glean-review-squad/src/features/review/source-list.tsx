@@ -11,7 +11,7 @@ function SourceTitle({ source }: { source: Citation }) {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="rounded-sm underline decoration-foreground/30 underline-offset-3 hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="rounded-sm underline decoration-foreground/30 underline-offset-3 hover:decoration-foreground"
     >
       {source.title}
       <ExternalLink aria-hidden="true" className="ml-1 inline size-3 align-baseline text-muted-foreground" />

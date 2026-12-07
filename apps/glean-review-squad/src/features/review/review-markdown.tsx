@@ -30,7 +30,7 @@ function ExternalLink({ href, children }: ComponentProps<'a'>) {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="rounded-sm underline underline-offset-3 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="rounded-sm underline underline-offset-3 hover:text-foreground"
     >
       {children}
     </a>

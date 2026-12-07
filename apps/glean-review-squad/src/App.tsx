@@ -95,7 +95,7 @@ export default function App() {
     <>
       <a
         href="#main"
-        className="sr-only rounded-md bg-background px-3 py-2 text-sm font-medium focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="sr-only rounded-md text-sm font-medium focus-visible:not-sr-only focus-visible:m-3 focus-visible:block focus-visible:w-fit focus-visible:px-3 focus-visible:py-1.5"
       >
         Skip to Content
       </a>
@@ -112,7 +112,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-[100rem] space-y-4 px-4 py-4 sm:px-6 sm:py-6">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[100rem] space-y-4 px-4 py-4 outline-none sm:px-6 sm:py-6">
         {configState.status === 'failed' ? (
           <Alert variant="destructive">
             <TriangleAlert aria-hidden="true" />
@@ -166,7 +166,7 @@ export default function App() {
               id={id}
               lane={state.lanes[id]}
               plannedEngine={plannedEngine(id)}
-              className="h-[24rem] md:h-[30rem] xl:h-[36rem]"
+              className="h-[28rem] md:h-[30rem] xl:h-[36rem]"
             />
           ))}
         </div>

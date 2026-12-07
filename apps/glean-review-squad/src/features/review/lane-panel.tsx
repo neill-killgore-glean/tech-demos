@@ -103,11 +103,11 @@ export function LanePanel({ id, lane, plannedEngine, className }: LanePanelProps
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)
 
-  // Keeps the newest text in view, unless the reader has scrolled up to read.
+  // Keeps the newest text and sources in view, unless the reader has scrolled up to read.
   useEffect(() => {
     const element = scroller.current
     if (element && following.current) element.scrollTop = element.scrollHeight
-  }, [lane.text, lane.error])
+  }, [lane.text, lane.error, sources.length])
 
   useEffect(() => {
     if (lane.phase === 'waiting') following.current = true
@@ -161,7 +161,7 @@ export function LanePanel({ id, lane, plannedEngine, className }: LanePanelProps
           const element = event.currentTarget
           following.current = element.scrollHeight - element.scrollTop - element.clientHeight < FOLLOW_SLACK
         }}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 focus-visible:-outline-offset-2"
       >
         {lane.text ? <ReviewMarkdown text={lane.text} /> : null}
         {!lane.text && lane.phase !== 'failed' ? (
@@ -174,16 +174,16 @@ export function LanePanel({ id, lane, plannedEngine, className }: LanePanelProps
             <AlertDescription className="break-words">{lane.error}</AlertDescription>
           </Alert>
         ) : null}
+        {sources.length > 0 ? (
+          <div className="mt-5 border-t pt-3">
+            <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">
+              {engine === 'replay' ? 'Cited Sources (Sample Data)' : 'Cited Sources'}
+            </h3>
+            <SourceList sources={sources} />
+          </div>
+        ) : null}
       </div>
 
-      {sources.length > 0 ? (
-        <footer className="max-h-40 shrink-0 overflow-y-auto border-t bg-muted/40 px-4 py-3">
-          <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">
-            {engine === 'replay' ? 'Cited Sources (Sample Data)' : 'Cited Sources'}
-          </h3>
-          <SourceList sources={sources} />
-        </footer>
-      ) : null}
     </section>
   )
 }

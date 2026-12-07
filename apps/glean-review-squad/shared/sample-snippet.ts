@@ -39,3 +39,12 @@ test('sends a reset mail', async () => {
   expect(result.ok).toBe(true)
 })
 `
+
+function normalized(code: string): string {
+  return code.replace(/\r\n?/g, '\n').trim()
+}
+
+/** The replay recording reviews the sample and nothing else, so replay mode only accepts the sample. */
+export function isSampleSnippet(code: string): boolean {
+  return normalized(code) === normalized(SAMPLE_SNIPPET)
+}

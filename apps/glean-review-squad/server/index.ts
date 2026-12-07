@@ -1,13 +1,13 @@
 import type { BunRequest } from 'bun'
 import { existsSync } from 'node:fs'
 import { join, normalize } from 'node:path'
-import type { ReviewEvent } from '../shared/types.ts'
+import { isSampleSnippet } from '../shared/sample-snippet.ts'
+import { MAX_SNIPPET_CHARS, type ReviewEvent } from '../shared/types.ts'
 import { resolveSetup } from './config.ts'
 import { runReview } from './review.ts'
 
 const PORT = Number(process.env.REVIEW_SQUAD_API_PORT ?? process.env.PORT ?? 8790)
 const DIST = join(import.meta.dir, '..', 'dist')
-const MAX_CODE_CHARS = 20_000
 
 const setup = resolveSetup(process.env)
 
@@ -32,8 +32,8 @@ async function readCode(request: BunRequest): Promise<string | Response> {
   }
   const code = typeof body === 'object' && body !== null && 'code' in body ? body.code : undefined
   if (typeof code !== 'string' || code.trim() === '') return fail(400, 'Paste a snippet to review')
-  if (code.length > MAX_CODE_CHARS) {
-    return fail(413, `The snippet is longer than ${MAX_CODE_CHARS} characters. Review a smaller piece.`)
+  if (code.length > MAX_SNIPPET_CHARS) {
+    return fail(413, `The snippet is longer than ${MAX_SNIPPET_CHARS} characters. Review a smaller piece.`)
   }
   return code
 }
@@ -41,6 +41,12 @@ async function readCode(request: BunRequest): Promise<string | Response> {
 async function review(request: BunRequest): Promise<Response> {
   const code = await readCode(request)
   if (code instanceof Response) return code
+  if (setup.config.mode === 'replay' && !isSampleSnippet(code)) {
+    return fail(
+      409,
+      'Sample replay can only review the bundled sample. Load the sample, or set GLEAN_API_TOKEN and GLEAN_SERVER_URL to review your own code.',
+    )
+  }
 
   // Stops both lanes when the browser disconnects or the user presses Stop.
   const stop = new AbortController()
@@ -54,16 +60,19 @@ async function review(request: BunRequest): Promise<Response> {
     async pull(controller) {
       try {
         const next = await events.next()
+        // Once the browser has gone, the stream is closed and late events have nowhere to go.
+        if (stop.signal.aborted) return
         if (next.done) controller.close()
         else controller.enqueue(frame(next.value))
       } catch (error) {
+        if (stop.signal.aborted) return
         console.error('Review stream failed:', error)
         controller.error(error)
       }
     },
-    async cancel() {
+    cancel() {
       stop.abort()
-      await events.return(undefined)
+      events.return(undefined).catch(() => {})
     },
   })
 

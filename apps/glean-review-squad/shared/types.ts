@@ -5,6 +5,9 @@ export type LaneId = (typeof LANE_IDS)[number]
 export type LaneEngine = 'agent' | 'chat' | 'replay'
 export type RunMode = 'glean' | 'replay'
 
+/** Longest snippet the server accepts, in characters. */
+export const MAX_SNIPPET_CHARS = 20_000
+
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
 export type Severity = (typeof SEVERITIES)[number]
 

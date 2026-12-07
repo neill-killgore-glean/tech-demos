@@ -60,10 +60,11 @@ export function resolveSetup(env: Env): Setup {
   if (!serverUrl) return replay('GLEAN_SERVER_URL is not a valid URL')
 
   const credentials = { apiToken, serverURL: serverUrl.origin }
+  const settings = { actAs: env.GLEAN_ACT_AS?.trim() || undefined }
   const glean = new Glean(credentials)
   const runner = (lane: LaneId): LaneRunner => {
     const agentId = env[AGENT_ID_VARIABLES[lane]]?.trim()
-    return agentId ? agentLane(glean, agentId) : chatLane(credentials)
+    return agentId ? agentLane(glean, agentId, settings) : chatLane(credentials, settings)
   }
   const lanes = { security: runner('security'), tests: runner('tests') }
 

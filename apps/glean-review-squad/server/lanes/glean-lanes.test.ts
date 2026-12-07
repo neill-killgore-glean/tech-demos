@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 import { Glean } from '@gleanwork/api-client'
 import { agentLane } from './agent-lane.ts'
 import { chatLane } from './chat-lane.ts'
+import type { GleanCallSettings } from './glean-call.ts'
 import { type LaneChunk, LaneError } from './types.ts'
 
 /**
@@ -14,6 +15,7 @@ interface Seen {
   path: string
   authorization: string | null
   accept: string | null
+  actAs: string | null
   body: unknown
 }
 
@@ -31,6 +33,7 @@ const standIn = Bun.serve({
       path: new URL(request.url).pathname,
       authorization: request.headers.get('authorization'),
       accept: request.headers.get('accept'),
+      actAs: request.headers.get('x-glean-actas'),
       body: await request.clone().json(),
     })
     return reply(request)
@@ -119,6 +122,7 @@ describe('agent lane (glean.agents.createRunStream)', () => {
         path: '/api/agents/agent-123/runs',
         authorization: 'Bearer test-token',
         accept: 'text/event-stream',
+        actAs: null,
         body: {
           messages: [{ role: 'USER', content: [{ type: 'text', text: 'Review this snippet' }] }],
           stream: true,
@@ -198,6 +202,68 @@ describe('agent lane (glean.agents.createRunStream)', () => {
   })
 })
 
+describe('what both Glean engines share', () => {
+  const noRetries = { strategy: 'none' } as const
+  const rateLimited = () =>
+    new Response('Too many requests', {
+      status: 429,
+      headers: { 'content-type': 'text/plain', 'retry-after-ms': '5' },
+    })
+  const lanes = [
+    {
+      name: 'agent',
+      reply: () => sse([agentMessage('ok')]),
+      make: (settings?: GleanCallSettings) => agentLane(new Glean(credentials), 'agent-123', settings),
+      target: 'agent agent-123',
+    },
+    {
+      name: 'chat',
+      reply: () => ndjson([chatLine('CONTENT', [{ text: 'ok' }])]),
+      make: (settings?: GleanCallSettings) => chatLane(credentials, settings),
+      target: 'Glean chat',
+    },
+  ]
+
+  for (const lane of lanes) {
+    test(`${lane.name}: names the user to act as, which a global token needs`, async () => {
+      reply = lane.reply
+
+      await collect(lane.make({ actAs: 'ada@example.com' }).run('prompt', noAbort()))
+
+      expect(seen.map((request) => request.actAs)).toEqual(['ada@example.com'])
+    })
+
+    test(`${lane.name}: tries again when Glean rate limits the request`, async () => {
+      let attempts = 0
+      reply = () => {
+        attempts += 1
+        return attempts === 1 ? rateLimited() : lane.reply()
+      }
+
+      const chunks = await collect(lane.make().run('prompt', noAbort()))
+
+      expect(chunks.map((chunk) => chunk.text).join('')).toBe('ok')
+      expect(seen).toHaveLength(2)
+    })
+
+    test(`${lane.name}: says so when the rate limit does not lift`, async () => {
+      reply = rateLimited
+
+      expect(await failureOf(lane.make({ retries: noRetries }).run('prompt', noAbort()))).toBe(
+        `Glean rejected the request to ${lane.target} (HTTP 429). Glean is rate limiting this token. Wait a few seconds, then run the review again.`,
+      )
+    })
+
+    test(`${lane.name}: does not try again after a server error, so the failure shows at once`, async () => {
+      reply = () => new Response('Unavailable', { status: 503, headers: { 'content-type': 'text/plain' } })
+
+      await failureOf(lane.make().run('prompt', noAbort()))
+
+      expect(seen).toHaveLength(1)
+    })
+  }
+})
+
 describe('a Glean server that cannot be reached', () => {
   const nowhere = { apiToken: 'test-token', serverURL: 'http://127.0.0.1:9' }
 
@@ -229,6 +295,7 @@ describe('chat lane (glean.client.chat.createStream)', () => {
         path: '/rest/api/v1/chat',
         authorization: 'Bearer test-token',
         accept: 'text/plain',
+        actAs: null,
         body: {
           messages: [{ author: 'USER', messageType: 'CONTENT', fragments: [{ text: 'Review this snippet' }] }],
           saveChat: false,
@@ -249,7 +316,13 @@ describe('chat lane (glean.client.chat.createStream)', () => {
     }
     reply = () =>
       ndjson([
-        chatLine('UPDATE', [{ text: 'Searching company knowledge' }]),
+        chatLine('UPDATE', [{ text: '**Searching:** ' }, { text: 'testing conventions' }]),
+        chatLine('UPDATE', [
+          { text: '**Reading:** ' },
+          { structuredResults: [{ document: { id: 'd1', title: 'Testing Conventions' } }] },
+          { structuredResults: [{ document: { id: 'd2', title: 'Release Checklist' } }] },
+        ]),
+        chatLine('UPDATE', [], { isStepComplete: true }),
         chatLine('CONTENT', [{ text: '### [HIGH] No failure ' }]),
         chatLine('CONTENT', [{ text: 'test.' }, { citation }, { text: ' More.' }]),
         chatLine('CONTENT', [{ text: ' End.' }], { citations: [citation] }),
@@ -265,7 +338,9 @@ describe('chat lane (glean.client.chat.createStream)', () => {
     }
 
     expect(chunks).toEqual([
-      { text: '', status: 'Searching company knowledge', citations: [] },
+      { text: '', status: 'Searching: testing conventions', citations: [] },
+      { text: '', status: 'Reading: Testing Conventions, Release Checklist', citations: [] },
+      { text: '', status: undefined, citations: [] },
       { text: '### [HIGH] No failure ', status: undefined, citations: [] },
       { text: 'test. More.', status: undefined, citations: [{ source, offset: 5 }] },
       { text: ' End.', status: undefined, citations: [{ source }] },

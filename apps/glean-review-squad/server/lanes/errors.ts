@@ -7,6 +7,7 @@ function hintForStatus(status: number): string {
   if (status === 401) return ' Check GLEAN_API_TOKEN.'
   if (status === 403) return ' Check that the token may use this API and act for this user.'
   if (status === 404) return ' Check GLEAN_SERVER_URL and the agent id.'
+  if (status === 429) return ' Glean is rate limiting this token. Wait a few seconds, then run the review again.'
   return ''
 }
 

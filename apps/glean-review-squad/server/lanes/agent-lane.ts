@@ -4,6 +4,7 @@ import type {
   PlatformMessageTextBlock,
 } from '@gleanwork/api-client/models/components'
 import { describeGleanError } from './errors.ts'
+import { callOptions, type GleanCallSettings } from './glean-call.ts'
 import { sourceFromAnnotation } from './sources.ts'
 import { type ChunkCitation, type LaneChunk, LaneError, type LaneRunner } from './types.ts'
 
@@ -60,7 +61,7 @@ export async function* chunksFromAgentEvents(
 }
 
 /** A lane backed by a Glean agent, through `glean.agents.createRunStream`. */
-export function agentLane(glean: Glean, agentId: string): LaneRunner {
+export function agentLane(glean: Glean, agentId: string, settings: GleanCallSettings = {}): LaneRunner {
   return {
     engine: 'agent',
     async *run(prompt, signal) {
@@ -68,7 +69,7 @@ export function agentLane(glean: Glean, agentId: string): LaneRunner {
         const events = await glean.agents.createRunStream(
           { messages: [{ role: 'USER', content: [{ type: 'text', text: prompt }] }] },
           agentId,
-          { signal },
+          callOptions(settings, signal),
         )
         yield* chunksFromAgentEvents(events)
       } catch (error) {

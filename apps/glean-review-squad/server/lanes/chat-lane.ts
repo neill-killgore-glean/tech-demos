@@ -1,7 +1,12 @@
 import { Glean, HTTPClient } from '@gleanwork/api-client'
-import { type ChatResponse, chatResponseFromJSON } from '@gleanwork/api-client/models/components'
+import {
+  type ChatMessageFragment,
+  type ChatResponse,
+  chatResponseFromJSON,
+} from '@gleanwork/api-client/models/components'
 import { Channel } from '../channel.ts'
 import { describeGleanError } from './errors.ts'
+import { callOptions, type GleanCallSettings } from './glean-call.ts'
 import { sourceFromChatCitation } from './sources.ts'
 import { type ChunkCitation, type LaneChunk, LaneError, type LaneRunner } from './types.ts'
 
@@ -12,6 +17,19 @@ export interface GleanCredentials {
 
 function nonBlankLines(body: string): string[] {
   return body.split('\n').filter((line) => line.trim() !== '')
+}
+
+/**
+ * A progress message as one plain line, for example "Reading: Secure Coding
+ * Standard, Secrets Policy". The label arrives with markdown emphasis and the
+ * documents being read arrive as structured results rather than text.
+ */
+function progressNote(fragments: ChatMessageFragment[]): string {
+  const label = fragments.map((fragment) => fragment.text ?? '').join('')
+  const titles = fragments
+    .flatMap((fragment) => fragment.structuredResults ?? [])
+    .flatMap((result) => result.document?.title ?? [])
+  return `${label}${titles.join(', ')}`.replaceAll('**', '').trim()
 }
 
 /** Maps one line of the chat stream to a lane chunk. Each line carries new fragments to append. */
@@ -27,7 +45,7 @@ export function chunkFromChatResponse(response: ChatResponse): LaneChunk {
 
     switch (message.messageType) {
       case 'UPDATE':
-        status = fragmentText.trim() || status
+        status = progressNote(fragments) || status
         break
       case 'ERROR':
         throw new LaneError(`Glean chat reported an error. ${fragmentText.trim()}`.trim())
@@ -91,7 +109,7 @@ async function readLines(body: ReadableStream<Uint8Array> | null, onLine: (line:
  * same response line by line. The method's return value stays authoritative:
  * when it resolves, any line the hook has not delivered yet is taken from it.
  */
-export function chatLane(credentials: GleanCredentials): LaneRunner {
+export function chatLane(credentials: GleanCredentials, settings: GleanCallSettings = {}): LaneRunner {
   return {
     engine: 'chat',
     async *run(prompt, signal) {
@@ -118,7 +136,7 @@ export function chatLane(credentials: GleanCredentials): LaneRunner {
             stream: true,
           },
           undefined,
-          { signal },
+          callOptions(settings, signal),
         )
         .then(
           (body) => {
